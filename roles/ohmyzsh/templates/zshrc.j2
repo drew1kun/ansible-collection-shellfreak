@@ -150,6 +150,9 @@ source "${ZSH}/oh-my-zsh.sh"
 {% if theme_available and theme_name == 'powerlevel10k' and (ohmyzsh_powerlevel10k_import_config | bool) %}
 # Load Powerlevel10k configuration
 [[ -f "${HOME}/.p10k.zsh" ]] && source "${HOME}/.p10k.zsh"
+
+# Disable gitstatusd for SHA-256 repository compatibility
+typeset -g POWERLEVEL9K_DISABLE_GITSTATUS=true
 {% endif %}
 
 # ------------------------------------------------------------
@@ -176,6 +179,6 @@ fi
 {% if ohmyzsh_setup_tmux | default(false) %}
 # Start tmux for interactive local terminal sessions only
 if [[ -z "${TMUX:-}" && -z "${SSH_CONNECTION:-}" && -z "${SSH_CLIENT:-}" && -o interactive && -t 0 && -t 1 ]] && command -v tmux >/dev/null 2>&1; then
-    exec tmux
+    tmux
 fi
 {% endif %}
