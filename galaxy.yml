@@ -1,13 +1,12 @@
 ---
 namespace: drew1kun
 name: shellfreak
-version: 1.2.10
+version: 1.2.11
 readme: README.md
 authors:
   - drew1kun <10493450+drew1kun@users.noreply.github.com>
 description: |
   Ansible Collection for slick and freakish shell experience.
-
 # The path to the license file for the collection. This path is relative to
 # the root of the collection. This key is mutually exclusive with 'license'
 license_file: 'LICENSE'
@@ -24,16 +23,19 @@ tags:
   - macos
   - mac
   - linux
-
-# dependencies:
-#   community.general: ">=3.0.0"
-
+dependencies:
+  community.general: ">=9.3.0"
+  ansible.posix: ">=1.0.0"
 repository: https://github.com/drew1kun/ansible-collection-shellfreak.git
 documentation: https://github.com/drew1kun/ansible-collection-shellfreak/blob/main/README.md
 homepage: https://github.com/drew1kun/ansible-collection-shellfreak
 issues: https://github.com/drew1kun/ansible-collection-shellfreak/issues
-
 build_ignore:
+  - .git
+  - .ansible
+  - ansible.cfg
+  - .env
+  - .env.*
+  - .DS_Store
   - signatures
   - '*.tar.gz'
-  - .git
