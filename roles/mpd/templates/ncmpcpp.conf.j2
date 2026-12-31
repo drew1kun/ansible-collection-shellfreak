@@ -1,10 +1,10 @@
 #=============================== MPD =================================
-{% if not mpd_music_dir.startswith('http://') and not mpd_music_dir.startswith('smb://') %}
+{% if '://' not in mpd_music_dir %}
 mpd_music_dir = "{{ mpd_music_dir }}"
 {% endif %}
 mpd_connection_timeout = "5"
 mpd_crossfade_time = "5"
-mpd_host = "{{'localhost' if 'any' in mpd_bind_to_address or mpd_bind_to_address=='0.0.0.0' else mpd_bind_to_address}}"
+mpd_host = "{{ 'localhost' if mpd_bind_to_address in ['any', '0.0.0.0'] else mpd_bind_to_address }}"
 {# port is being ignored if using unix-socket only #}
 mpd_port = "{{ mpd_port }}"
 #=====================================================================
@@ -21,7 +21,7 @@ regular_expressions = "extended"
 #=====================================================================
 
 #=========================== Appearence ==============================
-playlist_display_mode = "columns" (classic/columns)
+playlist_display_mode = "columns"
 playlist_editor_display_mode = "columns"
 browser_display_mode = "columns"
 search_engine_display_mode = "columns"
@@ -42,7 +42,7 @@ display_volume_level = "yes"
 current_item_inactive_column_prefix = "$(cyan)$r"
 selected_item_prefix = "✓ "
 discard_colors_if_item_is_selected = "yes"
-user_interface = "alternative" (classic/alternative)
+user_interface = "alternative"
 alternative_header_first_line_format = "$0$aqqu$/a {$6%a$9 - }{$3%t$9}|{$3%t$9} $0$atqq$/a$9"
 alternative_header_second_line_format = "{{$4%b$9}{ [$8%y$9]}}|{$4%D$9}"
 song_status_format = " $6%a $7⟫⟫ $3%t $7⟫⟫ $4%b "
@@ -59,24 +59,15 @@ lines_scrolled = "2"
 
 #=========================== Visualizer ==============================
 {% endraw %}
-{%
-    set mpd_config_outputs =
-    mpd_config_outputs_common + (
-    mpd_config_outputs_linux if 'Linux' in ansible_system else
-    mpd_config_outputs_macos )
-%}
-visualizer_data_source = "{{
-                            (mpd_config_outputs
-                            | selectattr('path', 'defined')
-                            | list
-                            | items2dict(key_name='type', value_name='path')).fifo
-                          }}" {% raw %}
+{% for output in mpd_config_outputs if output.type == 'fifo' %}
+# Visualizer
+visualizer_data_source = "{{ output.path }}"
 visualizer_in_stereo = "yes"
-visualizer_output_name = "FIFO"
-visualizer_type = "spectrum" (spectrum/wave)
+visualizer_output_name = "{{ output.name }}"
+visualizer_type = "spectrum"
 visualizer_color = "magenta,blue,cyan,green"
 visualizer_look = "•┃"
 visualizer_autoscale = "yes"
 visualizer_spectrum_smooth_look = "yes"
+{% endfor %}
 #=====================================================================
-{% endraw %}

@@ -1,0 +1,17 @@
+---
+- name: "[ncmpcpp] Create ~/.ncmpcpp folder for each mpd_user"
+  ansible.builtin.file:
+    path: "{{ mpd_user_home }}/.ncmpcpp"
+    state: directory
+    mode: "0755"
+    <<: &mpd_ownership
+      owner: "{{ mpd_user }}"
+      group: "{{ mpd_user_group }}"
+
+- name: "[ncmpcpp] Generate ncmpcpp config from template for each mpd_user"
+  ansible.builtin.template:
+    <<: *mpd_ownership
+    src: ncmpcpp.conf.j2
+    dest: "{{ mpd_user_home }}/.ncmpcpp/config"
+    backup: true
+    mode: "0644"

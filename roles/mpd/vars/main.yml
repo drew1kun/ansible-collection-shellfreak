@@ -1,0 +1,20 @@
+---
+mpd_packages: "{{ ['mpd', 'mpc'] + (['ncmpcpp'] if mpd_manage_ncmpcpp else []) }}"
+mpd_config_outputs: >-
+  {{ mpd_config_outputs_common +
+     (mpd_config_outputs_linux if ansible_facts['system'] == 'Linux'
+      else mpd_config_outputs_macos) }}
+
+mpd_data_dir: "{{ '/var/lib/mpd' if ansible_facts['system'] == 'Linux' else '~/.mpd' }}"
+mpd_playlist_dir: >-
+  {{ mpd_data_dir ~ '/playlists' if ansible_facts['system'] == 'Linux'
+     else '~/Music/mpd_playlists' }}
+mpd_daemon_user: >-
+  {{ 'mpd' if ansible_facts['system'] == 'Linux'
+     else mpd_user | default(ansible_facts['user_id']) }}
+mpd_log_file: "{{ 'syslog' if ansible_facts['system'] == 'Linux' else mpd_data_dir ~ '/mpd.log' }}"
+
+mpd_user_home: >-
+  {{ '/Users/' ~ mpd_user if ansible_facts['system'] == 'Darwin' else
+     '/root' if mpd_user == 'root' else '/home/' ~ mpd_user }}
+mpd_user_group: "{{ 'staff' if ansible_facts['system'] == 'Darwin' else mpd_user }}"

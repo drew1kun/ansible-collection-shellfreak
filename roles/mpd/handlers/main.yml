@@ -6,16 +6,17 @@
   ansible.builtin.service:
     name: mpd
     state: restarted
-    enabled: true
-  when: mpd_autostart
   become: true
-
+  when:
+    - mpd_autostart
+    - mpd_started is not changed
 
 # MacOS
 - name: Restart mpd service with brew services command
-  ansible.builtin.command: brew services restart mpd
-  environment:
-    PATH: "/opt/homebrew/bin:/usr/local/bin:{{ ansible_env.PATH }}"
-  changed_when: true
-  when: mpd_autostart
+  community.general.homebrew_services:
+    name: mpd
+    state: restarted
   become: false
+  when:
+    - mpd_autostart
+    - mpd_brew_service is not changed

@@ -59,13 +59,6 @@ OS-Specific (Mac and Linux):
 | `mpd_config_outputs_common[]` | list of OS-agnostic audio_outputs | <ul> `FIFO, HTTP` see [`defaults/main.yml`](defaults/main.yml)</ul> |
 
 
-Firewalld-Specific:
-
-| Variables | Description | Default|
-|-----------|-------------|--------|
-| `mpd_firewalld` | Configure firewalld to allow incoming connections to MPD | `true` |
-| `mpd_firewalld_zones` | Open MPD port only for the list of these firewalld zones | `[ public ]` |
-
 Dependencies
 ----
 
@@ -85,11 +78,30 @@ Play:
 - hosts: dev_clients_macos
   gather_facts: yes
   collections:
-  	- geerlingguy.mac
-  	- drew1kun.shellfreak
+    - geerlingguy.mac
+    - drew1kun.shellfreak
   roles:
-  	- homebrew
-  	- mpd
+    - homebrew
+    - name: mpd
+      vars:
+        mpd_config_outputs_common:
+          - name: 'FIFO_Visualizer'
+            type: 'fifo'
+            path: '/tmp/mpd.fifo'
+            format: '44100:16:2'
+            mixer_type: software
+          - name: 'HTTP_Radio'
+            type: 'httpd'
+            port: '8080'
+            encoder: 'lame'
+            always_on: 'yes'
+            replay_gain_handler: 'software'
+            replaygain: 'track'
+            replaygain_preamp: '0'
+            volume_normalization: 'yes'
+            tags: 'yes'
+            bitrate: '64'
+            format: '22050:16:1'
 ```
 
 License
