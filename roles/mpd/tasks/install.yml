@@ -1,0 +1,11 @@
+---
+- name: "[install] Install mpd on {{ ansible_facts['system'] }}"
+  ansible.builtin.include_tasks:
+    file: "install/{{ ansible_facts['system'] | lower }}.yml"
+    apply:
+      become: "{{ ansible_facts['system'] == 'Linux' }}"
+      tags: &mpd_install_tags
+        - mpd
+        - mpd_mpc
+        - mpd_ncmpcpp
+  tags: *mpd_install_tags

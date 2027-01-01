@@ -1,0 +1,44 @@
+---
+- name: '[darwin] Create ~/.mpd/ directory for each mpd_user'   # noqa: key-order[task]
+  ansible.builtin.file:
+    path: "{{ mpd_user_home }}/.mpd"
+    <<: &mpd_directory
+      state: directory
+      mode: "0755"
+      <<: &mpd_file_ownership
+        owner: "{{ mpd_user }}"
+        group: "{{ mpd_user_group }}"
+  <<: &mpd_users_loop
+    become: "{{ mpd_user != ansible_facts['user_id'] }}"
+    loop: "{{ mpd_users | reject('equalto', 'root') | list }}"
+    loop_control:
+      loop_var: mpd_user
+
+- name: '[darwin] Create mpd playlist directory for each mpd_user'  # noqa: key-order[task]
+  ansible.builtin.file:
+    <<: *mpd_directory
+    path: "{{ mpd_playlist_dir | regex_replace('^~', mpd_user_home) }}"
+  <<: *mpd_users_loop
+
+- name: '[darwin] Create mpd cache directory for each mpd_user'   # noqa: key-order[task]
+  ansible.builtin.file:
+    <<: *mpd_directory
+    path: "{{ mpd_user_home }}/.mpd/cache"
+  <<: *mpd_users_loop
+  when: mpd_config_base is search('(?m)^[ \t]*cache_directory[ \t]+')
+
+- name: '[darwin] Generate mpd.conf from template for each mpd_user'  # noqa: key-order[task]
+  ansible.builtin.template:
+    <<: *mpd_file_ownership
+    src: mpd.conf.j2
+    dest: "{{ mpd_user_home }}/.mpd/mpd.conf"
+    backup: true
+    mode: "0644"
+  <<: *mpd_users_loop
+  notify: Restart mpd service with brew services command
+
+- name: '[darwin] Manage mpd service'
+  community.general.homebrew_services:
+    name: mpd
+    state: "{{ 'present' if mpd_autostart else 'absent' }}"
+  register: mpd_brew_service

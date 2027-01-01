@@ -8,6 +8,11 @@ Description
 
 Cross-platform ansible role for installation and configuration of MPD, MPC and NCMPCPP on MacOS and Linux Systems.
 
+The default entry point runs both stages. To insert storage preparation
+between them, use `ansible.builtin.import_role` with `tasks_from: install`
+followed by `tasks_from: configure`. The install stage only installs packages.
+The configure stage validates the profile before managing files or services.
+
 Requirements
 ----
 

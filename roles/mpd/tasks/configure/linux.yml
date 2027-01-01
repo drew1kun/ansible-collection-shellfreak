@@ -1,0 +1,40 @@
+---
+- name: '[linux] Create mpd playlist directory'
+  ansible.builtin.file:
+    path: "{{ mpd_playlist_dir }}"
+    state: directory
+    owner: "{{ mpd_daemon_user }}"
+    group: audio  # standard system group provided by the base-passwd pkg on Debian and Ubuntu
+    mode: "0755"
+
+- name: '[linux] Generate mpd.conf from template'
+  ansible.builtin.template:
+    src: mpd.conf.j2
+    dest: /etc/mpd.conf
+    backup: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart mpd service
+
+# On Ubuntu enabling mpd.service also enables mpd.socket. Set the socket last.
+- name: '[linux] Set mpd service autostart'
+  ansible.builtin.service:
+    name: mpd
+    enabled: "{{ mpd_autostart }}"
+    state: "{{ omit if mpd_autostart else 'stopped' }}"
+
+- name: '[linux] Manage mpd socket'
+  ansible.builtin.systemd_service:
+    name: mpd.socket
+    enabled: "{{ not mpd_autostart }}"
+    state: "{{ 'stopped' if mpd_autostart else 'started' }}"
+  when: ansible_facts['service_mgr'] == 'systemd'
+  notify: Restart mpd service
+
+- name: '[linux] Start mpd service'
+  ansible.builtin.service:
+    name: mpd
+    state: started
+  when: mpd_autostart
+  register: mpd_started

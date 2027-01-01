@@ -1,46 +1,6 @@
 ---
-# tasks file for mpd
+- name: '[main] Install mpd'
+  ansible.builtin.import_tasks: install.yml
 
-- name: "[main] Check mpd configuration"
-  ansible.builtin.assert:
-    that:
-      - ansible_facts['system'] in ['Linux', 'Darwin']
-      - mpd_config_base | default('') | trim | length > 0
-      - mpd_config_outputs | length > 0
-      - mpd_users is sequence and mpd_users is not string and mpd_users is not mapping
-      - >-
-        ansible_facts['system'] != 'Darwin' or
-        (ansible_facts['user_id'] != 'root' and ansible_facts['user_id'] in mpd_users)
-    quiet: true
-  tags:
-    - always
-
-- name: "[main] Include {{ ansible_facts['system'] ~ '-specific tasks' }}"
-  ansible.builtin.include_tasks:
-    file: "{{ ansible_facts['system'] | lower }}.yml"
-    apply:
-      become: "{{ ansible_facts['system'] == 'Linux' }}"
-      tags:
-        - mpd
-  tags:
-    - mpd
-    - mpd_mpc
-    - mpd_ncmpcpp
-
-- name: "[main] Configure ncmpcpp for each mpd_user"
-  ansible.builtin.include_tasks:
-    file: ncmpcpp.yml
-    apply:
-      become: "{{ mpd_user != ansible_facts['user_id'] or ansible_facts['system'] == 'Linux' }}"
-      tags:
-        - mpd
-        - mpd_ncmpcpp
-  loop: "{{ mpd_users }}"
-  loop_control:
-    loop_var: mpd_user
-  when:
-    - mpd_manage_ncmpcpp
-    - ansible_facts['system'] != 'Darwin' or mpd_user != 'root'
-  tags:
-    - mpd
-    - mpd_ncmpcpp
+- name: '[main] Configure mpd and ncmpcpp'
+  ansible.builtin.import_tasks: configure.yml

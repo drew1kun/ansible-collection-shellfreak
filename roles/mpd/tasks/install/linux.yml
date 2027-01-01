@@ -1,0 +1,16 @@
+---
+- name: '[install] Debian: Install mpd packages'
+  ansible.builtin.apt:
+    name: "{{ mpd_packages }}"
+    state: present
+    install_recommends: false
+    policy_rc_d: 101
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: '[install] Non-Debian: Install mpd packages'
+  ansible.builtin.package:
+    name: "{{ mpd_packages }}"
+    state: present
+  when: ansible_facts['os_family'] != 'Debian'

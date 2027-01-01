@@ -1,0 +1,5 @@
+---
+- name: '[install] Darwin: Install mpd with Homebrew'
+  community.general.homebrew:
+    name: "{{ mpd_packages }}"
+    state: present
